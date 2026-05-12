@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>巴赫花精 · 牌卡占卜</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+TC:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --parchment: #ede6d4;
+    --sage: #7a8c6e;
+    --deep-green: #2d4a2d;
+    --muted-gold: #b8974a;
+    --dusty-rose: #c4907a;
+    --ink: #1a1a16;
+    --shadow: rgba(45, 74, 45, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(122,140,110,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(196,144,122,0.1) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    min-height: 100vh;
+    font-family: 'Noto Serif TC', serif;
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+
+  .header-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--sage);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(36px, 6vw, 64px);
+    color: var(--deep-green);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--muted-gold);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--sage);
+    letter-spacing: 2px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--muted-gold), transparent);
+    margin: 28px auto;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+
+  /* ── Controls ── */
+  .controls {
+    text-align: center;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+
+  .count-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    border: 1px solid rgba(122,140,110,0.3);
+    border-radius: 40px;
+    padding: 10px 20px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--deep-green);
+    font-family: 'Noto Serif TC', serif;
+  }
+
+  .count-selector label { opacity: 0.7; }
+
+  .count-selector select {
+    background: none;
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: var(--deep-green);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .draw-btn {
+    display: inline-block;
+    padding: 14px 44px;
+    background: var(--deep-green);
+    color: var(--cream);
+    border: none;
+    border-radius: 50px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .draw-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .draw-btn:hover { background: var(--sage); transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow); }
+  .draw-btn:hover::before { opacity: 1; }
+  .draw-btn:active { transform: translateY(0); }
+
+  .reset-btn {
+    display: inline-block;
+    padding: 10px 28px;
+    background: transparent;
+    color: var(--sage);
+    border: 1px solid rgba(122,140,110,0.4);
+    border-radius: 50px;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-left: 12px;
+  }
+
+  .reset-btn:hover { background: rgba(122,140,110,0.1); }
+
+  /* ── Cards Grid ── */
+  .cards-area {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .card {
+    width: 200px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid rgba(122,140,110,0.2);
+    overflow: hidden;
+    box-shadow: 0 4px 20px var(--shadow);
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: cardReveal 0.6s ease both;
+    position: relative;
+  }
+
+  .card:hover {
+    transform: translateY(-6px) rotate(0.5deg);
+    box-shadow: 0 16px 40px rgba(45,74,45,0.18);
+  }
+
+  .card-header {
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-header img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: sepia(15%) saturate(85%);
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+
+  .card:hover .card-header img {
+    transform: scale(1.05);
+    filter: sepia(5%) saturate(100%);
+  }
+
+  .card-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(255,255,255,0.5));
+    pointer-events: none;
+  }
+
+  .card-body {
+    padding: 16px;
+    text-align: center;
+  }
+
+  .card-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--sage);
+    letter-spacing: 3px;
+    margin-bottom: 6px;
+  }
+
+  .card-name-zh {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--deep-green);
+    margin-bottom: 2px;
+  }
+
+  .card-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--sage);
+    margin-bottom: 10px;
+  }
+
+  .card-group {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .card-keyword {
+    font-size: 12px;
+    color: var(--dusty-rose);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,22,0.6);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--cream);
+    border-radius: 20px;
+    max-width: 480px;
+    width: 100%;
+    padding: 40px 36px;
+    position: relative;
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(184,151,74,0.2);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+  }
+
+  .modal-overlay.active .modal { transform: translateY(0) scale(1); }
+
+  .modal-img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    margin: 0 auto 16px;
+    border: 3px solid rgba(184,151,74,0.3);
+    filter: sepia(10%) saturate(90%);
+  }
+
+  .modal-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--sage);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .modal-name-zh {
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--deep-green);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .modal-name-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--sage);
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .modal-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--muted-gold), transparent);
+    margin: 0 auto 20px;
+  }
+
+  .modal-section { margin-bottom: 18px; }
+
+  .modal-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted-gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .modal-text {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--ink);
+    opacity: 0.85;
+  }
+
+  .modal-positive {
+    font-size: 13px;
+    color: var(--sage);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: var(--sage);
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .modal-close:hover { opacity: 1; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.1s forwards;
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+
+  .empty-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--sage);
+    opacity: 0.7;
+  }
+
+  /* ── Group colors ── */
+  .group-fear { background: rgba(196,144,122,0.12); color: #8b5e4a; }
+  .group-uncertainty { background: rgba(122,140,110,0.12); color: #4a6b4a; }
+  .group-insufficient { background: rgba(184,151,74,0.12); color: #7a6420; }
+  .group-loneliness { background: rgba(100,130,180,0.12); color: #3a5080; }
+  .group-oversensitive { background: rgba(160,100,140,0.12); color: #703060; }
+  .group-despair { background: rgba(80,80,80,0.1); color: #404040; }
+  .group-others { background: rgba(180,120,60,0.12); color: #7a4a10; }
+
+  /* ── Card bg colors ── */
+  .bg-fear { background: linear-gradient(135deg, #f8ede6, #f0d8cc); }
+  .bg-uncertainty { background: linear-gradient(135deg, #e8f0e8, #d4e4d4); }
+  .bg-insufficient { background: linear-gradient(135deg, #f5f0d8, #ece0b8); }
+  .bg-loneliness { background: linear-gradient(135deg, #e8eef8, #ccd8ec); }
+  .bg-oversensitive { background: linear-gradient(135deg, #f0e8f0, #e0cce0); }
+  .bg-despair { background: linear-gradient(135deg, #f0f0ec, #e0e0d8); }
+  .bg-others { background: linear-gradient(135deg, #f5ede0, #ead8c0); }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(24px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .card { width: 160px; }
+    .card-header { height: 100px; font-size: 40px; }
+    .card-name-zh { font-size: 15px; }
+    .modal { padding: 30px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-ornament">Bach Flower Remedies</div>
+  <h1>巴赫<em>花精</em><br>牌卡</h1>
+  <p class="subtitle">靜心，讓花朵為你說話</p>
+  <div class="divider"></div>
+</header>
+
+<div class="controls">
+  <div class="count-selector">
+    <label>抽取張數</label>
+    <select id="countSelect">
+      <option value="1">1 張</option>
+      <option value="3" selected>3 張</option>
+      <option value="5">5 張</option>
+      <option value="7">7 張</option>
+    </select>
+  </div>
+  <br>
+  <button class="draw-btn" onclick="drawCards()">✦ 抽牌</button>
+  <button class="reset-btn" onclick="resetCards()">重置</button>
+</div>
+
+<div class="cards-area">
+  <div class="cards-grid" id="cardsGrid">
+    <div class="empty-state">
+      <div class="empty-icon">🌸</div>
+      <p class="empty-text">深呼吸，靜下心來<br>再按下抽牌</p>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <img class="modal-img" id="modalImg" src="" alt="">
+    <div class="modal-number" id="modalNumber"></div>
+    <div class="modal-name-zh" id="modalNameZh"></div>
+    <div class="modal-name-en" id="modalNameEn"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-section">
+      <div class="modal-label">情緒主題</div>
+      <div class="modal-text" id="modalDesc"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">正向潛能</div>
+      <div class="modal-positive" id="modalPositive"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-label">所屬群組</div>
+      <div class="modal-text" id="modalGroup"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const flowers = [
+  { id:1, zh:'龍芽草', en:'Agrimony', group:'oversensitive', emoji:'🌼',
+    desc:'表面開朗、喜歡掩飾內心痛苦與煩惱，以笑臉示人卻在獨處時深感折磨。',
+    positive:'能夠真實面對自己的感受，以誠摯的心分享喜悅與悲傷。' },
+  { id:2, zh:'白楊', en:'Aspen', group:'fear', emoji:'🌿',
+    desc:'對不明來源的事物感到莫名恐懼、預感不安，卻說不清害怕什麼。',
+    positive:'對未知懷抱信任與好奇，內心充滿冒險的勇氣。' },
+  { id:3, zh:'山毛櫸', en:'Beech', group:'oversensitive', emoji:'🏔️',
+    desc:'對他人的缺點與行為過度批評、容易感到不耐煩與挑剔。',
+    positive:'能以寬容和理解之心看待他人，欣賞多樣性的美好。' },
+  { id:4, zh:'矢車菊', en:'Centaury', group:'oversensitive', emoji:'💜',
+    desc:'過於順從他人、難以拒絕，時常忽略自己的需求而疲憊不堪。',
+    positive:'在服務他人的同時，也能清楚自己的邊界，充滿自主意志。' },
+  { id:5, zh:'水蕨', en:'Cerato', group:'uncertainty', emoji:'🌀',
+    desc:'對自己的判斷缺乏信心，常向他人尋求意見，難以相信自己的直覺。',
+    positive:'信任內在智慧，勇於依循自己的感知做出決定。' },
+  { id:6, zh:'櫻桃李', en:'Cherry Plum', group:'fear', emoji:'🍒',
+    desc:'害怕失去控制、崩潰或做出不理性的舉動，內心緊繃到極限。',
+    positive:'內心穩定平靜，即使在壓力下也能保持清明與理性。' },
+  { id:7, zh:'栗苞', en:'Chestnut Bud', group:'insufficient', emoji:'🌰',
+    desc:'重複犯同樣的錯誤，難以從經驗中學習，缺乏反思與觀察力。',
+    positive:'從每個經驗汲取智慧，快速成長並避免重蹈覆轍。' },
+  { id:8, zh:'菊苣', en:'Chicory', group:'loneliness', emoji:'🔵',
+    desc:'對所愛之人過於佔有、控制，以愛為名施加期望與附帶條件。',
+    positive:'能給予無私的愛，尊重他人的自由與獨立。' },
+  { id:9, zh:'鐵線蓮', en:'Clematis', group:'insufficient', emoji:'🌸',
+    desc:'沉浸在夢想與幻想中，對現實生活漠然，缺乏在當下生活的興趣。',
+    positive:'充滿創造力地活在當下，將夢想轉化為具體的行動。' },
+  { id:10, zh:'野生酸蘋果', en:'Crab Apple', group:'despair', emoji:'🍎',
+    desc:'對自身感到羞恥或厭惡，過度在意細節上的不完美，有自我潔癖傾向。',
+    positive:'以慈悲之心接納自己，在不完美中看見整體的美麗。' },
+  { id:11, zh:'榆樹', en:'Elm', group:'despair', emoji:'🌳',
+    desc:'因責任過重而暫時感到力不從心，被自我要求壓垮的能幹之人。',
+    positive:'重拾信心，知道自己有足夠的力量承擔使命。' },
+  { id:12, zh:'龍膽', en:'Gentian', group:'uncertainty', emoji:'🔮',
+    desc:'稍遇挫折便氣餒、悲觀，容易因小困難而動搖信念。',
+    positive:'面對逆境時仍保持信念，從挫折中找到繼續前行的力量。' },
+  { id:13, zh:'金雀花', en:'Gorse', group:'uncertainty', emoji:'🌻',
+    desc:'對未來絕望，認為一切努力都是徒然，放棄了希望。',
+    positive:'重燃希望之光，相信生命中永遠有轉機與可能。' },
+  { id:14, zh:'石楠', en:'Heather', group:'loneliness', emoji:'🟣',
+    desc:'極度以自我為中心，渴望被傾聽，常打斷別人傾訴自身問題。',
+    positive:'成為他人的良好傾聽者，在付出關懷中找到真正的連結。' },
+  { id:15, zh:'冬青', en:'Holly', group:'oversensitive', emoji:'🎄',
+    desc:'感受到嫉妒、懷疑、憤恨、報復等強烈的負面情緒。',
+    positive:'心中充滿愛與慷慨，能真誠地為他人的幸福感到喜悅。' },
+  { id:16, zh:'忍冬', en:'Honeysuckle', group:'insufficient', emoji:'🌺',
+    desc:'沉溺於過去的美好或遺憾，難以放下，無法專注於當下。',
+    positive:'懷著感恩珍藏過去，輕盈地活在此刻並朝向未來。' },
+  { id:17, zh:'鵝耳櫪', en:'Hornbeam', group:'uncertainty', emoji:'🍃',
+    desc:'「星期一症候群」——早晨難以起床，對日常事務感到倦怠無力。',
+    positive:'精神飽滿地迎接每一天，充分享受工作與生活的節奏。' },
+  { id:18, zh:'鳳仙花', en:'Impatiens', group:'loneliness', emoji:'⚡',
+    desc:'極度急躁、沒耐心，寧可獨自行事也不願等待他人的步調。',
+    positive:'以輕鬆從容的心態行事，欣賞生命中緩慢而深厚的時刻。' },
+  { id:19, zh:'落葉松', en:'Larch', group:'despair', emoji:'🌲',
+    desc:'預設自己會失敗，缺乏自信不敢嘗試，羨慕他人卻不相信自己。',
+    positive:'相信自己的能力，勇於嘗試並以開放的心態面對結果。' },
+  { id:20, zh:'溝酸漿', en:'Mimulus', group:'fear', emoji:'🟡',
+    desc:'對具體事物的恐懼——怕黑、怕生病、怕失業……等日常恐懼。',
+    positive:'以勇氣和幽默面對生活中的挑戰，不讓恐懼限制自己。' },
+  { id:21, zh:'芥末', en:'Mustard', group:'uncertainty', emoji:'🌕',
+    desc:'毫無來由地陷入深沉的憂鬱，如烏雲罩頂，情緒沉重難以解釋。',
+    positive:'即使在黑暗中也能感受到內在的光芒，穩定地重回喜悅。' },
+  { id:22, zh:'橡樹', en:'Oak', group:'despair', emoji:'🦉',
+    desc:'過於堅強固執，即使精疲力竭也不肯休息，責任感壓過一切。',
+    positive:'在服務他人的同時懂得照顧自己，讓力量永續流動。' },
+  { id:23, zh:'橄欖', en:'Olive', group:'insufficient', emoji:'🫒',
+    desc:'身心俱疲、極度耗竭，對一切都失去了力氣與興趣。',
+    positive:'恢復活力與元氣，感受到生命能量的重新流動。' },
+  { id:24, zh:'松樹', en:'Pine', group:'despair', emoji:'🌲',
+    desc:'自責、罪惡感強烈，即使不是自己的錯也要攬下責任。',
+    positive:'以慈悲接納自己的不完美，在自我原諒中找到平靜。' },
+  { id:25, zh:'紅栗花', en:'Red Chestnut', group:'fear', emoji:'❤️',
+    desc:'過度擔憂所愛之人，為他人的安危焦慮不安。',
+    positive:'以寧靜而有力的愛支持他人，相信他們能照顧好自己。' },
+  { id:26, zh:'岩玫瑰', en:'Rock Rose', group:'fear', emoji:'🌹',
+    desc:'極度恐慌、驚嚇或恐怖感，面臨緊急狀況時的極端恐懼。',
+    positive:'在危機中展現超凡的勇氣，成為他人的鎮定之錨。' },
+  { id:27, zh:'岩泉水', en:'Rock Water', group:'others', emoji:'💧',
+    desc:'對自己過於嚴格，強迫自己遵循嚴格標準，壓抑自然的需求。',
+    positive:'在追求理想的同時，也允許自己享受生活的柔軟與流動。' },
+  { id:28, zh:'線球草', en:'Scleranthus', group:'uncertainty', emoji:'🔄',
+    desc:'在兩個選項之間猶豫不決、優柔寡斷，情緒起伏不定。',
+    positive:'果斷而平衡地做出決定，保持內心的穩定與一致性。' },
+  { id:29, zh:'聖星百合', en:'Star of Bethlehem', group:'despair', emoji:'⭐',
+    desc:'曾經歷創傷、喪失或衝擊，心靈尚未從傷痛中復原。',
+    positive:'撫慰靈魂深處的傷痛，重新喚醒內在的療癒力量。' },
+  { id:30, zh:'甜栗花', en:'Sweet Chestnut', group:'despair', emoji:'🌰',
+    desc:'極度的心靈痛苦，感覺已到達忍受的極限，看不見任何出路。',
+    positive:'在黑暗的盡頭發現轉化的契機，走向重生與新的可能。' },
+  { id:31, zh:'馬鞭草', en:'Vervain', group:'oversensitive', emoji:'🌿',
+    desc:'過度熱情、強烈地想說服他人接受自己的理念，容易緊繃過勞。',
+    positive:'以平靜的智慧傳遞理念，允許他人走自己的道路。' },
+  { id:32, zh:'葡萄藤', en:'Vine', group:'others', emoji:'🍇',
+    desc:'支配慾強、專制霸道，以強硬方式控制他人，不尊重他人意志。',
+    positive:'成為具有智慧的引導者，在尊重中激勵他人發揮潛能。' },
+  { id:33, zh:'胡桃', en:'Walnut', group:'oversensitive', emoji:'🌰',
+    desc:'在人生重大轉變時期容易受到外在影響干擾，難以堅定方向。',
+    positive:'在生命的重要轉折中保持清晰，不受外界動搖地前進。' },
+  { id:34, zh:'水堇', en:'Water Violet', group:'loneliness', emoji:'🌊',
+    desc:'高度獨立、不喜被人介入，有時顯得冷漠疏離難以親近。',
+    positive:'在保有內在平靜的同時，以溫柔的心與他人建立真誠連結。' },
+  { id:35, zh:'白栗花', en:'White Chestnut', group:'insufficient', emoji:'⚪',
+    desc:'腦中反覆出現不想要的念頭或對話，無法平靜，思緒轉個不停。',
+    positive:'心靈平靜清明，能將思緒轉化為有益的創造力。' },
+  { id:36, zh:'野燕麥', en:'Wild Oat', group:'uncertainty', emoji:'🌾',
+    desc:'對人生方向感到迷失，雖有許多才能卻不知人生目標為何。',
+    positive:'清晰地認識自己的使命，充滿熱情地走在屬於自己的道路上。' },
+  { id:37, zh:'野薔薇', en:'Wild Rose', group:'insufficient', emoji:'🌹',
+    desc:'冷漠順從、對生活失去興趣，放棄了抵抗，任由命運擺佈。',
+    positive:'重燃對生命的熱情，積極地參與並創造屬於自己的人生。' },
+  { id:38, zh:'柳樹', en:'Willow', group:'despair', emoji:'🌿',
+    desc:'充滿怨恨與苦澀，認為自己是受害者，難以對生活負起責任。',
+    positive:'以感恩取代怨懟，重新承擔起對自己生命的主導權。' },
+  { id:39, zh:'急救花精', en:'Rescue Remedy', group:'others', emoji:'🌟',
+    desc:'五花複方急救用——應對突發的緊急壓力、衝擊或危機狀態。',
+    positive:'在混亂中帶來即時的穩定與鎮定，讓人重回中心。' },
+];
+
+const groupInfo = {
+  fear:         { label:'恐懼族群', cls:'group-fear',         bg:'bg-fear' },
+  uncertainty:  { label:'不確定族群', cls:'group-uncertainty', bg:'bg-uncertainty' },
+  insufficient: { label:'對現實興趣不足', cls:'group-insufficient', bg:'bg-insufficient' },
+  loneliness:   { label:'孤獨族群', cls:'group-loneliness',   bg:'bg-loneliness' },
+  oversensitive:{ label:'過度敏感族群', cls:'group-oversensitive', bg:'bg-oversensitive' },
+  despair:      { label:'絕望族群', cls:'group-despair',      bg:'bg-despair' },
+  others:       { label:'過度在乎他人', cls:'group-others',   bg:'bg-others' },
+};
+
+function drawCards() {
+  const count = parseInt(document.getElementById('countSelect').value);
+  const shuffled = [...flowers].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, count);
+  renderCards(selected);
+}
+
+function resetCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = `
+    <div class="empty-state" style="animation:fadeUp 0.5s ease forwards;">
+      <div class="empty-icon">🌸</div>
+      <p class="empty-text">深呼吸，靜下心來<br>再按下抽牌</p>
+    </div>`;
+}
+
+function renderCards(cards) {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cards.forEach((flower, i) => {
+    const g = groupInfo[flower.group];
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = `${i * 0.1}s`;
+    const imgNum = String(flower.id).padStart(2,'0');
+    card.innerHTML = `
+      <div class="card-header">
+        <img src="bach${imgNum}.png" alt="${flower.zh}" onerror="this.style.display='none';this.parentNode.style.background='var(--parchment)';this.parentNode.innerHTML+='<span style=font-size:40px;position:absolute>${flower.emoji}</span>'">
+      </div>
+      <div class="card-body">
+        <div class="card-number">No. ${imgNum}</div>
+        <div class="card-name-zh">${flower.zh}</div>
+        <div class="card-name-en">${flower.en}</div>
+        <span class="card-group ${g.cls}">${g.label}</span>
+        <div class="card-keyword">${flower.desc.substring(0,20)}…</div>
+      </div>`;
+    card.addEventListener('click', () => openModal(flower));
+    grid.appendChild(card);
+  });
+}
+
+function openModal(flower) {
+  const g = groupInfo[flower.group];
+  document.getElementById('modalImg').src = `bach${String(flower.id).padStart(2,'0')}.png`;
+  document.getElementById('modalImg').alt = flower.zh;
+  document.getElementById('modalNumber').textContent = `No. ${String(flower.id).padStart(2,'0')}`;
+  document.getElementById('modalNameZh').textContent = flower.zh;
+  document.getElementById('modalNameEn').textContent = flower.en;
+  document.getElementById('modalDesc').textContent = flower.desc;
+  document.getElementById('modalPositive').textContent = flower.positive;
+  document.getElementById('modalGroup').innerHTML = `<span class="card-group ${g.cls}">${g.label}</span>`;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+}
+
+function closeModalBtn() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modalOverlay').classList.remove('active');
+});
+</script>
+<footer style="text-align:center; padding: 40px 20px 50px; border-top: 1px solid rgba(122,140,110,0.2); margin-top: 20px;">
+  <div style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:12px; color:var(--sage); letter-spacing:3px; margin-bottom:20px; opacity:0.7;">✦ ✦ ✦</div>
+  <div style="font-size:12px; color:var(--sage); line-height:2.4; opacity:0.8;">
+    <div>網頁設計 Claude</div>
+    <div>圖片設計 ChatGPT</div>
+    <div>
+      聯絡我 
+      <a href="https://www.instagram.com/sherry.aromatherapy/" target="_blank"
+         style="color:var(--muted-gold); text-decoration:none; border-bottom:1px solid rgba(184,151,74,0.4); padding-bottom:1px; transition:opacity 0.2s;"
+         onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+        @sherry.aromatherapy
+      </a>
+    </div>
+    <div style="margin-top:6px;">
+      <a href="https://portaly.cc/sherry.aromatherapy/support" target="_blank"
+         style="color:var(--dusty-rose); text-decoration:none; border-bottom:1px solid rgba(196,144,122,0.4); padding-bottom:1px; transition:opacity 0.2s;"
+         onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+        支持我做更多內容
+      </a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
