@@ -192,20 +192,51 @@
 
   .card {
     width: 200px;
-    background: white;
     border-radius: 16px;
-    border: 1px solid rgba(122,140,110,0.2);
-    overflow: hidden;
-    box-shadow: 0 4px 20px var(--shadow);
     cursor: pointer;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease;
     animation: cardReveal 0.6s ease both;
     position: relative;
+    perspective: 1000px;
+    display: grid;
+    aspect-ratio: 5 / 8;
+  }
+  .card:focus-visible { outline: 2px solid var(--muted-gold); outline-offset: 4px; }
+
+  /* 正反兩面疊在同一格，翻牌時大小不變 */
+  .card-inner {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.7s ease;
+  }
+  .card.flipped .card-inner { transform: rotateY(180deg); }
+  .card-face, .card-back {
+    grid-area: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px var(--shadow);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .card-face {
+    background: white;
+    border: 1px solid rgba(122,140,110,0.2);
+    transform: rotateY(180deg);
+  }
+  .card-back {
+    background: var(--deep-green) url(card-back.svg) center / 70% auto no-repeat;
+    position: relative;
+  }
+  .card-back::after {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(201,174,108,0.7);
+    border-radius: 9px;
   }
 
   .card:hover {
-    transform: translateY(-6px) rotate(0.5deg);
-    box-shadow: 0 16px 40px rgba(45,74,45,0.18);
+    transform: translateY(-6px);
   }
 
   .card-header {
@@ -221,6 +252,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
     display: block;
     filter: sepia(15%) saturate(85%);
     transition: transform 0.4s ease, filter 0.4s ease;
@@ -240,7 +272,7 @@
   }
 
   .card-body {
-    padding: 16px;
+    padding: 12px 16px 14px;
     text-align: center;
   }
 
@@ -257,15 +289,7 @@
     font-size: 18px;
     font-weight: 400;
     color: var(--deep-green);
-    margin-bottom: 2px;
-  }
-
-  .card-name-en {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: 13px;
-    color: var(--sage);
-    margin-bottom: 10px;
+    margin-bottom: 6px;
   }
 
   .card-group {
@@ -277,14 +301,14 @@
     margin-bottom: 10px;
   }
 
-  .card-keyword {
-    font-size: 12px;
-    color: var(--dusty-rose);
-    font-style: italic;
-    font-family: 'Cormorant Garamond', serif;
+
+  .card-positive {
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.7;
+    color: var(--deep-green);
   }
+  .flip-all-row { text-align: center; margin-top: 28px; }
+  .flip-all-row .reset-btn { margin-left: 0; }
 
   /* ── Modal ── */
   .modal-overlay {
@@ -456,8 +480,13 @@
 
   /* ── Responsive ── */
   @media (max-width: 480px) {
-    .card { width: 160px; }
-    .card-header { height: 100px; font-size: 40px; }
+    .card { width: calc(50% - 8px); max-width: 164px; }
+    .card-header { height: 124px; font-size: 40px; }
+    .card-body { padding: 9px 11px 11px; }
+    .card-group { margin-bottom: 6px; }
+    .card-positive { font-size: 12.5px; line-height: 1.55; }
+    .cards-area { padding: 0 16px 80px; }
+    .cards-grid { gap: 16px; }
     .card-name-zh { font-size: 15px; }
     .modal { padding: 30px 24px; }
   }
@@ -493,6 +522,9 @@
       <div class="empty-icon">🌸</div>
       <p class="empty-text">深呼吸，靜下心來<br>再按下抽牌</p>
     </div>
+  </div>
+  <div class="flip-all-row" id="flipAllRow" hidden>
+    <button class="reset-btn" onclick="flipAll()">全部翻開</button>
   </div>
 </div>
 
@@ -668,7 +700,24 @@ function drawCards() {
   renderCards(selected);
 }
 
+// 全部翻開後，「全部翻開」按鈕就收起來
+function updateFlipAll() {
+  document.getElementById('flipAllRow').hidden = !document.querySelector('.card:not(.flipped)');
+}
+
+function flipCard(card, flower) {
+  card.classList.add('flipped');
+  card.setAttribute('aria-label', `${flower.zh}，點一下看完整說明`);
+  card.querySelector('.card-face').removeAttribute('aria-hidden');
+  updateFlipAll();
+}
+
+function flipAll() {
+  document.querySelectorAll('.card:not(.flipped)').forEach(c => c.click());
+}
+
 function resetCards() {
+  document.getElementById('flipAllRow').hidden = true;
   const grid = document.getElementById('cardsGrid');
   grid.innerHTML = `
     <div class="empty-state" style="animation:fadeUp 0.5s ease forwards;">
@@ -686,20 +735,34 @@ function renderCards(cards) {
     card.className = 'card';
     card.style.animationDelay = `${i * 0.1}s`;
     const imgNum = String(flower.id).padStart(2,'0');
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `第 ${i + 1} 張牌，點一下翻開`);
     card.innerHTML = `
+      <div class="card-inner">
+      <div class="card-back"></div>
+      <div class="card-face" aria-hidden="true">
       <div class="card-header">
         <img src="bach${imgNum}.png" alt="${flower.zh}" onerror="this.style.display='none';this.parentNode.style.background='var(--parchment)';this.parentNode.innerHTML+='<span style=font-size:40px;position:absolute>${flower.emoji}</span>'">
       </div>
       <div class="card-body">
-        <div class="card-number">No. ${imgNum}</div>
         <div class="card-name-zh">${flower.zh}</div>
-        <div class="card-name-en">${flower.en}</div>
         <span class="card-group ${g.cls}">${g.label}</span>
-        <div class="card-keyword">${flower.desc.substring(0,20)}…</div>
+        <div class="card-positive">${flower.positive}</div>
+      </div>
+      </div>
       </div>`;
-    card.addEventListener('click', () => openModal(flower));
+    // 第一下翻牌，翻開後再點看完整說明
+    card.addEventListener('click', () => {
+      if (card.classList.contains('flipped')) openModal(flower);
+      else flipCard(card, flower);
+    });
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+    });
     grid.appendChild(card);
   });
+  updateFlipAll();
 }
 
 function openModal(flower) {
