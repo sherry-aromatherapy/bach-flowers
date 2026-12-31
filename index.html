@@ -457,6 +457,7 @@
   .group-oversensitive { background: rgba(160,100,140,0.12); color: #703060; }
   .group-despair { background: rgba(80,80,80,0.1); color: #404040; }
   .group-others { background: rgba(180,120,60,0.12); color: #7a4a10; }
+  .group-rescue { background: rgba(45,74,45,0.12); color: #2d4a2d; }
 
   /* ── Card bg colors ── */
   .bg-fear { background: linear-gradient(135deg, #f8ede6, #f0d8cc); }
@@ -560,7 +561,7 @@ const flowers = [
   { id:2, zh:'白楊', en:'Aspen', group:'fear', emoji:'🌿',
     desc:'對不明來源的事物感到莫名恐懼、預感不安，卻說不清害怕什麼。',
     positive:'對未知懷抱信任與好奇，內心充滿冒險的勇氣。' },
-  { id:3, zh:'山毛櫸', en:'Beech', group:'oversensitive', emoji:'🏔️',
+  { id:3, zh:'山毛櫸', en:'Beech', group:'others', emoji:'🏔️',
     desc:'對他人的缺點與行為過度批評、容易感到不耐煩與挑剔。',
     positive:'能以寬容和理解之心看待他人，欣賞多樣性的美好。' },
   { id:4, zh:'矢車菊', en:'Centaury', group:'oversensitive', emoji:'💜',
@@ -575,7 +576,7 @@ const flowers = [
   { id:7, zh:'栗苞', en:'Chestnut Bud', group:'insufficient', emoji:'🌰',
     desc:'重複犯同樣的錯誤，難以從經驗中學習，缺乏反思與觀察力。',
     positive:'從每個經驗汲取智慧，快速成長並避免重蹈覆轍。' },
-  { id:8, zh:'菊苣', en:'Chicory', group:'loneliness', emoji:'🔵',
+  { id:8, zh:'菊苣', en:'Chicory', group:'others', emoji:'🔵',
     desc:'對所愛之人過於佔有、控制，以愛為名施加期望與附帶條件。',
     positive:'能給予無私的愛，尊重他人的自由與獨立。' },
   { id:9, zh:'鐵線蓮', en:'Clematis', group:'insufficient', emoji:'🌸',
@@ -614,7 +615,7 @@ const flowers = [
   { id:20, zh:'溝酸漿', en:'Mimulus', group:'fear', emoji:'🟡',
     desc:'對具體事物的恐懼——怕黑、怕生病、怕失業……等日常恐懼。',
     positive:'以勇氣和幽默面對生活中的挑戰，不讓恐懼限制自己。' },
-  { id:21, zh:'芥末', en:'Mustard', group:'uncertainty', emoji:'🌕',
+  { id:21, zh:'芥末', en:'Mustard', group:'insufficient', emoji:'🌕',
     desc:'毫無來由地陷入深沉的憂鬱，如烏雲罩頂，情緒沉重難以解釋。',
     positive:'即使在黑暗中也能感受到內在的光芒，穩定地重回喜悅。' },
   { id:22, zh:'橡樹', en:'Oak', group:'despair', emoji:'🦉',
@@ -644,7 +645,7 @@ const flowers = [
   { id:30, zh:'甜栗花', en:'Sweet Chestnut', group:'despair', emoji:'🌰',
     desc:'極度的心靈痛苦，感覺已到達忍受的極限，看不見任何出路。',
     positive:'在黑暗的盡頭發現轉化的契機，走向重生與新的可能。' },
-  { id:31, zh:'馬鞭草', en:'Vervain', group:'oversensitive', emoji:'🌿',
+  { id:31, zh:'馬鞭草', en:'Vervain', group:'others', emoji:'🌿',
     desc:'過度熱情、強烈地想說服他人接受自己的理念，容易緊繃過勞。',
     positive:'以平靜的智慧傳遞理念，允許他人走自己的道路。' },
   { id:32, zh:'葡萄藤', en:'Vine', group:'others', emoji:'🍇',
@@ -668,7 +669,7 @@ const flowers = [
   { id:38, zh:'柳樹', en:'Willow', group:'despair', emoji:'🌿',
     desc:'充滿怨恨與苦澀，認為自己是受害者，難以對生活負起責任。',
     positive:'以感恩取代怨懟，重新承擔起對自己生命的主導權。' },
-  { id:39, zh:'急救花精', en:'Rescue Remedy', group:'others', emoji:'🌟',
+  { id:39, zh:'急救花精', en:'Rescue Remedy', group:'rescue', emoji:'🌟',
     desc:'五花複方急救用——應對突發的緊急壓力、衝擊或危機狀態。',
     positive:'在混亂中帶來即時的穩定與鎮定，讓人重回中心。' },
 ];
@@ -681,6 +682,7 @@ const groupInfo = {
   oversensitive:{ label:'過度敏感族群', cls:'group-oversensitive', bg:'bg-oversensitive' },
   despair:      { label:'絕望族群', cls:'group-despair',      bg:'bg-despair' },
   others:       { label:'過度在乎他人', cls:'group-others',   bg:'bg-others' },
+  rescue:       { label:'急救複方', cls:'group-rescue',       bg:'bg-others' },
 };
 
 // 公平洗牌（Fisher–Yates）：每張花精被抽到的機會都相同
