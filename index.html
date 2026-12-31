@@ -651,9 +651,19 @@ const groupInfo = {
   others:       { label:'過度在乎他人', cls:'group-others',   bg:'bg-others' },
 };
 
+// 公平洗牌（Fisher–Yates）：每張花精被抽到的機會都相同
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
 function drawCards() {
   const count = parseInt(document.getElementById('countSelect').value);
-  const shuffled = [...flowers].sort(() => Math.random() - 0.5);
+  const shuffled = shuffle(flowers);
   const selected = shuffled.slice(0, count);
   renderCards(selected);
 }
